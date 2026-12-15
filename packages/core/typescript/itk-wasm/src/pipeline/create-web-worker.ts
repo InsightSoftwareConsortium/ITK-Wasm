@@ -1,4 +1,4 @@
-import axios from 'axios'
+import fetchWithParams from './internal/fetch-with-params.js'
 import RunPipelineOptions from './run-pipeline-options'
 
 async function createWebWorker (pipelineWorkerUrl?: string | null, queryParams?: RunPipelineOptions['pipelineQueryParams']): Promise<Worker> {
@@ -11,8 +11,8 @@ async function createWebWorker (pipelineWorkerUrl?: string | null, queryParams?:
     worker = new Worker(new URL('./web-workers/itk-wasm-pipeline.worker.js', import.meta.url), { type: 'module' })
   } else {
     if (workerUrl.startsWith('http')) {
-      const response = await axios.get(workerUrl, { responseType: 'blob', params: queryParams })
-      const workerObjectUrl = URL.createObjectURL(response.data as Blob)
+      const response = await fetchWithParams(workerUrl, queryParams)
+      const workerObjectUrl = URL.createObjectURL(await response.blob())
       worker = new Worker(workerObjectUrl, { type: 'module' })
     } else {
       worker = new Worker(workerUrl, { type: 'module' })
