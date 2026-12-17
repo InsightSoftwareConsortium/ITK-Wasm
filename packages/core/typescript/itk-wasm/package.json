@@ -94,7 +94,7 @@
     "comlink": "^4.4.1",
     "commander": "^11.1.0",
     "fs-extra": "^11.2.0",
-    "glob": "^8.1.0",
+    "glob": "^14.0.6",
     "markdown-table": "^3.0.3",
     "mime-types": "^2.1.35",
     "wasm-feature-detect": "^1.6.1"
