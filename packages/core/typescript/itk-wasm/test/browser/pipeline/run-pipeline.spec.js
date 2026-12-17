@@ -99,6 +99,42 @@ test.describe('runPipeline', () => {
     })
   })
 
+  test('fetches the pipeline web worker from an absolute http pipelineWorkerUrl', async ({
+    page
+  }) => {
+    const requestedUrls = []
+    page.on('request', (request) => requestedUrls.push(request.url()))
+    const result = await page.evaluate(
+      async ({ pipelineBaseUrl, pipelineWorkerUrl }) => {
+        const itk = window.itk
+        const origin = document.location.origin
+
+        const args = []
+        const outputs = null
+        const inputs = null
+        const stdoutStderrPath = 'stdout-stderr-test'
+        const { returnValue } = await itk.runPipeline(
+          stdoutStderrPath,
+          args,
+          outputs,
+          inputs,
+          {
+            pipelineBaseUrl: new URL(pipelineBaseUrl, origin).href,
+            pipelineWorkerUrl: new URL(pipelineWorkerUrl, origin).href,
+            pipelineQueryParams: { key: 'value' }
+          }
+        )
+        return returnValue
+      },
+      { pipelineBaseUrl, pipelineWorkerUrl }
+    )
+    expect(result).toBe(0)
+    // Only the http branch of createWebWorker downloads the worker with query params
+    expect(requestedUrls).toContainEqual(
+      expect.stringMatching(/itk-wasm-pipeline\.worker\.js\?key=value$/)
+    )
+  })
+
   test('uses a web worker created explicitly beforehand', async ({ page }) => {
     await page.evaluate(async () => {
       const itk = window.itk

@@ -1,4 +1,4 @@
-import axios from 'axios'
+import fetchWithParams from './fetch-with-params.js'
 
 import { ZSTDDecoder } from '@thewtex/zstddec'
 
@@ -34,15 +34,13 @@ async function loadEmscriptenModuleMainThread (
     modulePrefix = modulePrefix.substring(0, modulePrefix.length - 9)
   }
   const wasmBinaryPath = `${modulePrefix}.wasm`
-  const response = await axios.get(`${wasmBinaryPath}.zst`, {
-    responseType: 'arraybuffer',
-    params: queryParams
-  })
+  const response = await fetchWithParams(`${wasmBinaryPath}.zst`, queryParams)
+  const compressed = await response.arrayBuffer()
   if (!decoderInitialized) {
     await decoder.init()
     decoderInitialized = true
   }
-  const decompressedArray = decoder.decode(new Uint8Array(response.data))
+  const decompressedArray = decoder.decode(new Uint8Array(compressed))
   const wasmBinary = decompressedArray.buffer
   const fullModulePath = `${modulePrefix}.js`
   const result = await import(
