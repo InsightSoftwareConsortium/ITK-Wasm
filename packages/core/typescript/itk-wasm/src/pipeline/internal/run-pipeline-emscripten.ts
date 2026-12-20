@@ -75,9 +75,17 @@ function setPipelineModuleInputArray (
       'itk_wasm_input_array_alloc',
       'number',
       ['number', 'number', 'number', 'number'],
-      [0, inputIndex, subIndex, dataArray.buffer.byteLength]
+      [0, inputIndex, subIndex, dataArray.byteLength]
     ) >>> 0
-    emscriptenModule.HEAPU8.set(new Uint8Array(dataArray.buffer), dataPtr)
+    // dataArray may be a view on part of its buffer
+    emscriptenModule.HEAPU8.set(
+      new Uint8Array(
+        dataArray.buffer,
+        dataArray.byteOffset,
+        dataArray.byteLength
+      ),
+      dataPtr
+    )
   }
   return dataPtr
 }
@@ -156,7 +164,7 @@ function runPipelineEmscripten (
             0
           )
           const dataJSON = {
-            size: dataArray.buffer.byteLength,
+            size: dataArray.byteLength,
             data: `data:application/vnd.itk.address,0:${arrayPtr}`
           }
           setPipelineModuleInputJSON(pipelineModule, dataJSON, index)
@@ -171,7 +179,7 @@ function runPipelineEmscripten (
             0
           )
           const dataJSON = {
-            size: dataArray.buffer.byteLength,
+            size: dataArray.byteLength,
             data: `data:application/vnd.itk.address,0:${arrayPtr}`
           }
           setPipelineModuleInputJSON(pipelineModule, dataJSON, index)
@@ -186,7 +194,7 @@ function runPipelineEmscripten (
             0
           )
           const dataJSON = {
-            size: dataArray.buffer.byteLength,
+            size: dataArray.byteLength,
             data: `data:application/vnd.itk.address,0:${arrayPtr}`
           }
           setPipelineModuleInputJSON(pipelineModule, dataJSON, index)
