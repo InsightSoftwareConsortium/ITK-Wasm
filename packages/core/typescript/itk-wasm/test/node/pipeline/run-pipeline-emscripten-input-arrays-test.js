@@ -1,7 +1,7 @@
 import test from 'ava'
 
 import runPipelineEmscripten from '../../../dist/pipeline/internal/run-pipeline-emscripten.js'
-import { InterfaceTypes, Image } from '../../../dist/index-node.js'
+import { InterfaceTypes, Image, PolyData } from '../../../dist/index-node.js'
 
 // Records the bytes and JSON that runPipelineEmscripten hands to the module.
 function createRecordingModule () {
@@ -69,4 +69,17 @@ test('a binary stream whose data is a view passes only the viewed bytes', (t) =>
 
   t.deepEqual(pipelineModule.inputBytes(0), file.slice(4, 10))
   t.is(pipelineModule.inputJSON().size, 6)
+})
+
+test('poly data passes its cell data', (t) => {
+  const polyData = new PolyData()
+  polyData.pointData = new Float32Array([1, 2, 3, 4])
+  polyData.cellData = new Float32Array([50, 60])
+
+  const pipelineModule = runWithInput(InterfaceTypes.PolyData, polyData)
+
+  const pointData = new Float32Array(pipelineModule.inputBytes(5).buffer)
+  const cellData = new Float32Array(pipelineModule.inputBytes(6).buffer)
+  t.deepEqual(pointData, polyData.pointData)
+  t.deepEqual(cellData, polyData.cellData)
 })

@@ -65,12 +65,12 @@ function memoryUint8SharedArray (
 
 function setPipelineModuleInputArray (
   emscriptenModule: PipelineEmscriptenModule,
-  dataArray: TypedArray | null,
+  dataArray: TypedArray | null | undefined,
   inputIndex: number,
   subIndex: number
 ): number {
   let dataPtr = 0
-  if (dataArray !== null) {
+  if (dataArray !== null && dataArray !== undefined) {
     dataPtr = emscriptenModule.ccall(
       'itk_wasm_input_array_alloc',
       'number',
@@ -407,7 +407,7 @@ function runPipelineEmscripten (
           )
           const cellDataPtr = setPipelineModuleInputArray(
             pipelineModule,
-            polyData.pointData,
+            polyData.cellData,
             index,
             6
           )
