@@ -1,14 +1,21 @@
-import axios from 'axios'
-
 import { bufferToTypedArray, Image, FloatTypes, TypedArray } from 'itk-wasm'
 
+async function download (url: string): Promise<Response> {
+  const response = await fetch(url)
+  // fetch resolves on a non-2xx response
+  if (!response.ok) {
+    throw new Error(`Failed to download ${url}: ${response.status} ${response.statusText}`)
+  }
+  return response
+}
+
 async function readImageHTTP (url: string): Promise<Image> {
-  const imageResponse = await axios.get(`${url}/index.json`, { responseType: 'json' })
-  const image = imageResponse.data as Image
-  const dataResponse = await axios.get(`${url}/data/data.raw`, { responseType: 'arraybuffer' })
-  image.data = bufferToTypedArray(image.imageType.componentType, dataResponse.data as ArrayBuffer) as TypedArray
-  const directionResponse = await axios.get(`${url}/data/direction.raw`, { responseType: 'arraybuffer' })
-  image.direction = bufferToTypedArray(FloatTypes.Float64, directionResponse.data as ArrayBuffer) as TypedArray
+  const imageResponse = await download(`${url}/index.json`)
+  const image = await imageResponse.json() as Image
+  const dataResponse = await download(`${url}/data/data.raw`)
+  image.data = bufferToTypedArray(image.imageType.componentType, await dataResponse.arrayBuffer()) as TypedArray
+  const directionResponse = await download(`${url}/data/direction.raw`)
+  image.direction = bufferToTypedArray(FloatTypes.Float64, await directionResponse.arrayBuffer()) as TypedArray
   return image
 }
 
